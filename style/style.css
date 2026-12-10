@@ -1,28 +1,31 @@
-.Game-Main{
+/* 
+相關查詢資源請見 ../issus_1152007.md
+*/
 
-    width: 100%;
-    height: 100%;
-    background-color: rgb(46, 46, 46);
-    box-sizing: border-box;
-    
-}
 
-body{
-    background-color: rgb(0, 0, 0);
-    aspect-ratio: 16 / 9;
-    /*overflow: hidden;*/
-    width: 100%;
-    max-width: 100vw;
-    max-height: 100vh;
-    box-sizing: border-box;
-    margin: auto;
-}
-
-html{
-    width: 100%;
+.game-container{
+    width: 100%; 
     height: 100%;
     display: flex;
-    align-items: center;
+    justify-content:center;
+    align-items:center;
+}
+.Game-Main{
+    aspect-ratio:16/9;
+    width:min(100vw, calc(100vh * 16 / 9));
+    background-color: rgb(46, 46, 46);
+    overflow:hidden;
+}
+
+html ,body{
+    width: 100%;
+    height: 100%;
+
+    background-color: rgb(0, 0, 0);
+    overflow: hidden;
+    margin: auto;
+
+    
 }
 
 *{

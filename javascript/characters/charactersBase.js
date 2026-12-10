@@ -6,11 +6,15 @@ class CharacterBase{
     _aggroValue;
 
 
-    get health(){
-        return this._health;
+    takeDamage(damageAmount){
+        if (damageAmount <= 0) {
+            return this;
+        }
+        this._health -= damageAmount;
+        if (this._health < 0) {
+            this._health = 0;
+        }
+        console.log(`${this._name} took ${damageAmount} damage and now has ${this._health} health.`);
+        return this;
     }
-    set health(character_health){
-        this._health = character_health;
-    }
-    
 }
