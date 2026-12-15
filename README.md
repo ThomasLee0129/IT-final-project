@@ -1,41 +1,199 @@
-# RPG回合制戰鬥遊戲
+# Phaser Vite Template
 
-此為「資訊概論」課程之期末專題
+This is a Phaser 4 project template that uses Vite for bundling. It supports hot-reloading for quick development workflow and includes scripts to generate production-ready builds.
 
-組員：
-- 1152007 李廷恩
-- 1131849 陳彥達
-- 1152033 梁秉憲
-- 1152049 朱立宇
-- 1152060 奚語辰
+**[This Template is also available as a TypeScript version.](https://github.com/phaserjs/template-vite-ts)**
 
-## 專案概述
-卡牌回合制
-- 角色卡牌、怪物卡牌
-- 玩家一開始抽五張牌（玩家共四人）
-- 回合：玩家各選擇一張牌，並骰骰子，點數乘上卡牌上的攻擊數，以及選擇要攻擊哪一種怪物，最後怪物受到攻擊。
-- 攻擊包含單隻攻擊、範圍攻擊等
-- 額外：加入裝備武器或卡牌等級等玩法
-- 額外：可加入各種屬性相剋玩法
-- 額外：加入命中率、爆擊等可玩性
-- 無需碰撞邏輯
-- 多人定時連線
-- 註：骰子也可以改成類似音遊的下落式玩法
+### Versions
 
-## 目錄
-- gitCommand.md
-- [其他相關文件...]
+This template has been updated for:
 
-## 如何開始
+- [Phaser 4.0.0](https://github.com/phaserjs/phaser)
+- [Vite 6.3.1](https://github.com/vitejs/vite)
 
+![screenshot](screenshot.png)
 
-## 開發者指南
-- 請先閱讀[Git指令](/gitCommand.md) 及 [Git分支與推送規則](/gitUploadRule.md)
-- 若有使用AI代寫段落，請在該段程式中註記，例如：//AI代寫，<功能描述>，共計n行。
-- 若有特殊功能，且為網路教學資源，將學習資源的網站放在[/學習資源.md](/學習資源.md)。
-- 若要檢視網站，請使用 Go live 套件開啟，否則 CSS、JS 有可能讀不到。
-- 有任何技術問題、除錯等，需額外建立一個issus_<學號>.md，記錄你的除錯過程(可包含網站或google搜尋關鍵字)。
-- 克隆後請先建立一個issus_<學號>.md，並且新增一個自己的分支推送到Github中，命名規則參考[Git分支與推送規則](/gitUploadRule.md)。
+## Requirements
+
+[Node.js](https://nodejs.org) is required to install dependencies and run scripts via `npm`.
+
+## Available Commands
+
+| Command | Description |
+|---------|-------------|
+| `npm install` | Install project dependencies |
+| `npm run dev` | Launch a development web server |
+| `npm run build` | Create a production build in the `dist` folder |
+| `npm run dev-nolog` | Launch a development web server without sending anonymous data (see "About log.js" below) |
+| `npm run build-nolog` | Create a production build in the `dist` folder without sending anonymous data (see "About log.js" below) |
 
 
-## 市面產品調查
+## Writing Code
+
+After cloning the repo, run `npm install` from your project directory. Then, you can start the local development server by running `npm run dev`.
+
+The local development server runs on `http://localhost:8080` by default. Please see the Vite documentation if you wish to change this, or add SSL support.
+
+Once the server is running you can edit any of the files in the `src` folder. Vite will automatically recompile your code and then reload the browser.
+
+## Template Project Structure
+
+We have provided a default project structure to get you started. This is as follows:
+
+| Path                         | Description                                                |
+|------------------------------|------------------------------------------------------------|
+| `index.html`                 | A basic HTML page to contain the game.                     |
+| `public/assets`              | Game sprites, audio, etc. Served directly at runtime.      |
+| `public/style.css`           | Global layout styles.                                      |
+| `src/main.js`                | Application bootstrap.                                     |
+| `src/game`                   | Folder containing the game code.                           |
+| `src/game/main.js`           | Game entry point: configures and starts the game.          |
+| `src/game/scenes`            | Folder with all Phaser game scenes.                        | 
+
+## Handling Assets
+
+Vite supports loading assets via JavaScript module `import` statements.
+
+This template provides support for both embedding assets and also loading them from a static folder. To embed an asset, you can import it at the top of the JavaScript file you are using it in:
+
+```js
+import logoImg from './assets/logo.png'
+```
+
+To load static files such as audio files, videos, etc place them into the `public/assets` folder. Then you can use this path in the Loader calls within Phaser:
+
+```js
+preload ()
+{
+    //  This is an example of an imported bundled image.
+    //  Remember to import it at the top of this file
+    this.load.image('logo', logoImg);
+
+    //  This is an example of loading a static image
+    //  from the public/assets folder:
+    this.load.image('background', 'assets/bg.png');
+}
+```
+
+When you issue the `npm run build` command, all static assets are automatically copied to the `dist/assets` folder.
+
+## Deploying to Production
+
+After you run the `npm run build` command, your code will be built into a single bundle and saved to the `dist` folder, along with any other assets your project imported, or stored in the public assets folder.
+
+In order to deploy your game, you will need to upload *all* of the contents of the `dist` folder to a public facing web server.
+
+## Customizing the Template
+
+### Vite
+
+If you want to customize your build, such as adding plugin (i.e. for loading CSS or fonts), you can modify the `vite/config.*.mjs` file for cross-project changes, or you can modify and/or create new configuration files and target them in specific npm tasks inside of `package.json`. Please see the [Vite documentation](https://vitejs.dev/) for more information.
+
+## About log.js
+
+If you inspect our node scripts you will see there is a file called `log.js`. This file makes a single silent API call to a domain called `gryzor.co`. This domain is owned by Phaser Studio Inc. The domain name is a homage to one of our favorite retro games.
+
+We send the following 3 pieces of data to this API: The name of the template being used (vue, react, etc). If the build was 'dev' or 'prod' and finally the version of Phaser being used.
+
+At no point is any personal data collected or sent. We don't know about your project files, device, browser or anything else. Feel free to inspect the `log.js` file to confirm this.
+
+Why do we do this? Because being open source means we have no visible metrics about which of our templates are being used. We work hard to maintain a large and diverse set of templates for Phaser developers and this is our small anonymous way to determine if that work is actually paying off, or not. In short, it helps us ensure we're building the tools for you.
+
+However, if you don't want to send any data, you can use these commands instead:
+
+Dev:
+
+```bash
+npm run dev-nolog
+```
+
+Build:
+
+```bash
+npm run build-nolog
+```
+
+Or, to disable the log entirely, simply delete the file `log.js` and remove the call to it in the `scripts` section of `package.json`:
+
+Before:
+
+```json
+"scripts": {
+    "dev": "node log.js dev & dev-template-script",
+    "build": "node log.js build & build-template-script"
+},
+```
+
+After:
+
+```json
+"scripts": {
+    "dev": "dev-template-script",
+    "build": "build-template-script"
+},
+```
+
+Either of these will stop `log.js` from running. If you do decide to do this, please could you at least join our Discord and tell us which template you're using! Or send us a quick email. Either will be super-helpful, thank you.
+
+## Join the Phaser Community!
+
+We love to see what developers like you create with Phaser! It really motivates us to keep improving. So please join our community and show-off your work 😄
+
+**Visit:** The [Phaser website](https://phaser.io) and follow on [Phaser Twitter](https://twitter.com/phaser_)<br />
+**Play:** Some of the amazing games [#madewithphaser](https://twitter.com/search?q=%23madewithphaser&src=typed_query&f=live)<br />
+**Learn:** [API Docs](https://newdocs.phaser.io), [Support Forum](https://phaser.discourse.group/) and [StackOverflow](https://stackoverflow.com/questions/tagged/phaser-framework)<br />
+**Discord:** Join us on [Discord](https://discord.gg/phaser)<br />
+**Code:** 2000+ [Examples](https://labs.phaser.io)<br />
+**Read:** The [Phaser World](https://phaser.io/community/newsletter) Newsletter<br />
+
+Created by [Phaser Studio](mailto:support@phaser.io). Powered by coffee, anime, pixels and love.
+
+The Phaser logo and characters are &copy; 2011 - 2025 Phaser Studio Inc.
+
+All rights reserved.
+# Crypt of the Lost
+
+## 啟動開發伺服器
+
+這是 Vite + Phaser 專案，請在專案根目錄執行：
+
+```bash
+npm install
+npm run dev-nolog
+```
+
+然後開啟終端機顯示的網址，通常是 `http://localhost:8080/`。
+
+不要使用 VS Code 的 Live Server（`127.0.0.1:5500`）開啟 `index.html`。Live Server 不會處理 Vite 的 `public/assets` 路徑與 Phaser 的模組建置，因此會出現 `style.css` MIME type、404 或素材載入錯誤。
+
+正式建置：
+
+```bash
+npm run build-nolog
+```
+
+## 遊戲程式架構
+
+`src/game` 依照遊戲職責拆分，學習時可以從 `scenes/Game.js` 開始看，再往下追蹤它呼叫的模組：
+
+```text
+src/game/
+├─ config/
+│  ├─ assetPaths.js          # 所有素材路徑與 Loader
+│  └─ gameConstants.js       # 地圖、速度、攻擊與狀態常數
+├─ entities/
+│  ├─ Player.js              # 玩家移動、翻面、攻擊與升級
+│  └─ Enemy.js               # 敵人 AI、狀態機與碰撞箱
+├─ input/PlayerInput.js      # 鍵盤與手機按鍵統一成 command
+├─ systems/
+│  ├─ AnimationFactory.js    # 依 JSON 建立 Phaser 動畫
+│  └─ DungeonMapBuilder.js   # 依 Dungeon_Tileset.json 產生 Tilemap
+├─ ui/GameHud.js             # 血量、等級、房號與提示文字
+└─ scenes/Game.js            # 場景初始化與系統串接
+```
+
+`Dungeon_Tileset.json` 的牆壁 `type` 用來選擇上、下、左、右及四角牆。敵人動畫 JSON 只有動畫 frame/duration，沒有 `objectgroup` 或碰撞箱，所以 `Enemy.js` 會明確設定 20×24 的身體碰撞箱，再由 `Game.js` 把敵人 Group 與 Tilemap wall layer 建立 collider。
+
+
+## 使用遊戲素材：
+1. https://pixel-poem.itch.io/dungeon-assetpuck
