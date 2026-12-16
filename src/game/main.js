@@ -9,11 +9,12 @@ import { AUTO, Game, Scale } from 'phaser';
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const config = {
     type: AUTO,
-    width: 960,
-    height: 540,
+    width: 1920,
+    height: 1080,
     parent: 'game-container',
     backgroundColor: '#120d1b',
     pixelArt: true,
+    input: { activePointers: 2 },
     physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
     scale: {
         mode: Scale.FIT,

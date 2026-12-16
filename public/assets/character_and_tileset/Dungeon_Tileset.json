@@ -6,7 +6,7 @@
  "name":"Dungeon_Tileset",
  "spacing":0,
  "tilecount":100,
- "tiledversion":"1.11.2",
+ "tiledversion":"1.12.2",
  "tileheight":16,
  "tiles":[
         {
@@ -20,6 +20,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -46,6 +47,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -72,6 +74,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -98,6 +101,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -124,6 +128,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -150,6 +155,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -192,6 +198,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -209,19 +216,19 @@
         }, 
         {
          "id":11,
-         "type":"floor"
+         "type":"top_left_corner_floor"
         }, 
         {
          "id":12,
-         "type":"floor"
+         "type":"top_floor"
         }, 
         {
          "id":13,
-         "type":"floor"
+         "type":"top_floor"
         }, 
         {
          "id":14,
-         "type":"floor"
+         "type":"top_right_corner_floor"
         }, 
         {
          "id":15,
@@ -234,6 +241,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -276,6 +284,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -293,7 +302,7 @@
         }, 
         {
          "id":21,
-         "type":"floor"
+         "type":"left_floor"
         }, 
         {
          "id":22,
@@ -305,7 +314,7 @@
         }, 
         {
          "id":24,
-         "type":"floor"
+         "type":"right_floor"
         }, 
         {
          "id":25,
@@ -318,6 +327,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -360,6 +370,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -377,19 +388,19 @@
         }, 
         {
          "id":31,
-         "type":"floor"
+         "type":"bottom_left_corner_floor"
         }, 
         {
          "id":32,
-         "type":"floor"
+         "type":"bottom_floor"
         }, 
         {
          "id":33,
-         "type":"floor"
+         "type":"bottom_floor"
         }, 
         {
          "id":34,
-         "type":"floor"
+         "type":"bottom_right_corner_floor"
         }, 
         {
          "id":35,
@@ -402,6 +413,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -428,6 +440,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -454,6 +467,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -480,6 +494,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -506,6 +521,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -532,6 +548,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -558,6 +575,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -584,6 +602,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -596,7 +615,8 @@
              "visible":true,
              "x":0,
              "y":0
-            }
+            },
+         "type":"Top_left_outer_corner_wall"
         }, 
         {
          "id":51,
@@ -609,6 +629,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -621,7 +642,8 @@
              "visible":true,
              "x":0,
              "y":0
-            }
+            },
+         "type":"bottom_wall"
         }, 
         {
          "id":52,
@@ -634,6 +656,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -646,7 +669,8 @@
              "visible":true,
              "x":0,
              "y":0
-            }
+            },
+         "type":"bottom_wall"
         }, 
         {
          "id":53,
@@ -659,6 +683,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -671,7 +696,8 @@
              "visible":true,
              "x":0,
              "y":0
-            }
+            },
+         "type":"Top_right_outer_corner_wall"
         }, 
         {
          "id":54,
@@ -684,6 +710,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -696,7 +723,8 @@
              "visible":true,
              "x":0,
              "y":0
-            }
+            },
+         "type":"Top_left_outer_corner_wall2"
         }, 
         {
          "id":55,
@@ -709,6 +737,7 @@
                      "height":16,
                      "id":1,
                      "name":"",
+                     "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
@@ -721,23 +750,24 @@
              "visible":true,
              "x":0,
              "y":0
-            }
+            },
+         "type":"Top_right_outer_corner_wall2"
         }, 
         {
          "id":60,
-         "type":"floor"
+         "type":"top_floor"
         }, 
         {
          "id":61,
-         "type":"floor"
+         "type":"top_floor"
         }, 
         {
          "id":62,
-         "type":"floor"
+         "type":"top_floor"
         }, 
         {
          "id":63,
-         "type":"floor"
+         "type":"top_floor"
         }, 
         {
          "id":70,

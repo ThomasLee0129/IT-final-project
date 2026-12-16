@@ -3,10 +3,28 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "",
+    "activeFile": "character_and_tileset/map_02.json",
     "expandedProjectPaths": [
+        "Character_animation/priests_idle/priest3",
+        "Character_animation/priests_idle/priest3/v1",
+        "Character_animation/Enemy_Animations_Set",
+        "Character_animation/priests_idle/priest1/v1",
+        "character and tileset",
+        "character_and_tileset",
+        ".",
+        "Character_animation/priests_idle",
+        "Character_animation/priests_idle/priest1",
+        "Character_animation/priests_idle/priest2",
+        "Character_animation/priests_idle/priest2/v1",
+        "Character_animation"
     ],
     "fileStates": {
+        "": {
+            "scaleInDock": 1
+        },
+        "#Dungeon_Tileset": {
+            "scaleInEditor": 1
+        },
         "Character_animation/Enemy_Animations_Set/enemies-skeleton1_attack.json": {
             "scaleInDock": 1,
             "scaleInEditor": 1
@@ -60,11 +78,23 @@
             "scaleInDock": 1,
             "scaleInEditor": 0.75
         },
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death.json": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
         "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death.tsx": {
             "scaleInDock": 1,
             "scaleInEditor": 1
         },
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death2.json": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
         "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death2.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_idle.json": {
             "scaleInDock": 1,
             "scaleInEditor": 1
         },
@@ -130,6 +160,9 @@
             "scaleInDock": 1,
             "scaleInEditor": 1
         },
+        "Character_animation/priests_idle/priest1/v1/priests1_idle.json": {
+            "dynamicWrapping": true
+        },
         "Character_animation/priests_idle/priest1/v1/priests1_idle.tsx": {
             "dynamicWrapping": true,
             "scaleInDock": 1,
@@ -148,31 +181,65 @@
             "scaleInDock": 1,
             "scaleInEditor": 2
         },
+        "character_and_tileset/Dungeon_Tileset.json": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1.5,
+            "scaleInEditor": 4
+        },
         "character_and_tileset/Dungeon_Tileset.tsx": {
             "scaleInDock": 1,
-            "scaleInEditor": 1
+            "scaleInEditor": 4
+        },
+        "character_and_tileset/map_01.json": {
+            "scale": 2,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": -49.75,
+                "y": -86.25
+            }
+        },
+        "character_and_tileset/map_02.json": {
+            "scale": 3,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 115.5,
+                "y": 117.5
+            }
         }
     },
     "frame.defaultDuration": 160,
     "last.exportedFilePath": "C:/Users/thoma/Desktop/大學資料/資訊概論/IT_final_project_new/IT_final_project/public/assets/Character_animation/priests_idle/priest3/v1",
     "last.imagePath": "C:/Users/thoma/Desktop/大學資料/資訊概論/IT_final_project_new/IT_final_project/public/assets/Character_animation/priests_idle/priest3/v1",
     "lastUsedTilesetExportFilter": "全部檔案 (*)",
+    "map.fixedSize": true,
+    "map.height": 25,
+    "map.lastUsedFormat": "json",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 25,
     "openFiles": [
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death.json",
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death2.json",
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_idle.json",
+        "character_and_tileset/Dungeon_Tileset.tsx",
+        "character_and_tileset/Dungeon_Tileset.json",
+        "character_and_tileset/map_01.json",
+        "character_and_tileset/map_02.json"
     ],
     "project": "game_tileMap.tiled-project",
     "recentFiles": [
+        "character_and_tileset/map_02.json",
+        "character_and_tileset/Dungeon_Tileset.tsx",
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death.json",
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_death2.json",
+        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_idle.json",
+        "character_and_tileset/Dungeon_Tileset.json",
+        "character_and_tileset/map_01.json",
         "Character_animation/Enemy_Animations_Set/enemies-vampire_death.json",
         "Character_animation/Enemy_Animations_Set/enemies-vampire_take_damage.json",
         "Character_animation/Enemy_Animations_Set/enemies-vampire_movement.json",
         "Character_animation/Enemy_Animations_Set/enemies-vampire_idle.json",
-        "Character_animation/Enemy_Animations_Set/enemies-vampire_attack.json",
-        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_take_damage.json",
-        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_movemen.json",
-        "Character_animation/Enemy_Animations_Set/enemies-skeleton2_attack.json",
-        "Character_animation/Enemy_Animations_Set/enemies-skeleton1_take_damage.json",
-        "Character_animation/Enemy_Animations_Set/enemies-skeleton1_movement.json",
-        "Character_animation/Enemy_Animations_Set/enemies-skeleton1_idle.json",
-        "Character_animation/Enemy_Animations_Set/enemies-skeleton1_death.json"
+        "Character_animation/Enemy_Animations_Set/enemies-vampire_attack.json"
     ],
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {
