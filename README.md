@@ -1,41 +1,82 @@
-# RPG回合制戰鬥遊戲
+# Crypt of the Lost 失落墓穴
+是一款ROGUELIKE類型的地下城遊戲，可透過單人或是多人連線，將每一層的怪物全數擊殺，即可前往更困難的下一城。
 
-此為「資訊概論」課程之期末專題
+## Requirements
 
-組員：
-- 1152007 李廷恩
-- 1131849 陳彥達
-- 1152033 梁秉憲
-- 1152049 朱立宇
-- 1152060 奚語辰
+[Node.js](https://nodejs.org) is required to install dependencies and run scripts via `npm`.
 
-## 專案概述
-卡牌回合制
-- 角色卡牌、怪物卡牌
-- 玩家一開始抽五張牌（玩家共四人）
-- 回合：玩家各選擇一張牌，並骰骰子，點數乘上卡牌上的攻擊數，以及選擇要攻擊哪一種怪物，最後怪物受到攻擊。
-- 攻擊包含單隻攻擊、範圍攻擊等
-- 額外：加入裝備武器或卡牌等級等玩法
-- 額外：可加入各種屬性相剋玩法
-- 額外：加入命中率、爆擊等可玩性
-- 無需碰撞邏輯
-- 多人定時連線
-- 註：骰子也可以改成類似音遊的下落式玩法
+## Available Commands
 
-## 目錄
-- gitCommand.md
-- [其他相關文件...]
-
-## 如何開始
+| Command | Description |
+|---------|-------------|
+| `npm install` | Install project dependencies |
+| `npm run dev` | Launch a development web server |
+| `npm run build` | Create a production build in the `dist` folder |
+| `npm run dev-nolog` | Launch a development web server without sending anonymous data (see "About log.js" below) |
+| `npm run build-nolog` | Create a production build in the `dist` folder without sending anonymous data (see "About log.js" below) |
 
 
-## 開發者指南
-- 請先閱讀[Git指令](/gitCommand.md) 及 [Git分支與推送規則](/gitUploadRule.md)
-- 若有使用AI代寫段落，請在該段程式中註記，例如：//AI代寫，<功能描述>，共計n行。
-- 若有特殊功能，且為網路教學資源，將學習資源的網站放在[/學習資源.md](/學習資源.md)。
-- 若要檢視網站，請使用 Go live 套件開啟，否則 CSS、JS 有可能讀不到。
-- 有任何技術問題、除錯等，需額外建立一個issus_<學號>.md，記錄你的除錯過程(可包含網站或google搜尋關鍵字)。
-- 克隆後請先建立一個issus_<學號>.md，並且新增一個自己的分支推送到Github中，命名規則參考[Git分支與推送規則](/gitUploadRule.md)。
+## Writing Code
+
+After cloning the repo, run `npm install` from your project directory. Then, you can start the local development server by running `npm run dev`.
+
+The local development server runs on `http://localhost:8080` by default. Please see the Vite documentation if you wish to change this, or add SSL support.
+
+Once the server is running you can edit any of the files in the `src` folder. Vite will automatically recompile your code and then reload the browser.
+
+## 啟動開發伺服器
+
+這是 Vite + Phaser 專案，請在專案根目錄執行：
+
+```bash
+npm install
+npm run dev-nolog
+```
+
+然後開啟終端機顯示的網址，通常是 `http://localhost:8080/`。
+
+不要使用 VS Code 的 Live Server（`127.0.0.1:5500`）開啟 `index.html`。Live Server 不會處理 Vite 的 `public/assets` 路徑與 Phaser 的模組建置，因此會出現 `style.css` MIME type、404 或素材載入錯誤。
+
+正式建置：
+
+```bash
+npm run build-nolog
+```
+
+開啟ws伺服器，提供多人連線
+```bash
+npm run server
+```
+
+開啟網頁伺服器，提供遊戲網站
+```bash
+npm run dev-nolog
+```
+
+以上兩個伺服器請分別開兩個終端機執行
+
+## 遊戲程式架構
+
+`src/game` 依照遊戲職責拆分，學習時可以從 `scenes/Game.js` 開始看，再往下追蹤它呼叫的模組：
+
+```text
+src/game/
+├─ config/
+│  ├─ assetPaths.js          # 所有素材路徑與 Loader
+│  └─ gameConstants.js       # 地圖、速度、攻擊與狀態常數
+├─ entities/
+│  ├─ Player.js              # 玩家移動、翻面、攻擊與升級
+│  └─ Enemy.js               # 敵人 AI、狀態機與碰撞箱
+├─ input/PlayerInput.js      # 鍵盤與手機按鍵統一成 command
+├─ systems/
+│  ├─ AnimationFactory.js    # 依 JSON 建立 Phaser 動畫
+│  └─ DungeonMapBuilder.js   # 依 Dungeon_Tileset.json 產生 Tilemap
+├─ ui/GameHud.js             # 血量、等級、房號與提示文字
+└─ scenes/Game.js            # 場景初始化與系統串接
+```
+
+`Dungeon_Tileset.json` 的牆壁 `type` 用來選擇上、下、左、右及四角牆。敵人動畫 JSON 只有動畫 frame/duration，沒有 `objectgroup` 或碰撞箱，所以 `Enemy.js` 會明確設定 20×24 的身體碰撞箱，再由 `Game.js` 把敵人 Group 與 Tilemap wall layer 建立 collider。
 
 
-## 市面產品調查
+## 使用遊戲素材：
+1. https://pixel-poem.itch.io/dungeon-assetpuck
