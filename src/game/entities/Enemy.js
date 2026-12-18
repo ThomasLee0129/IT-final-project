@@ -1,12 +1,13 @@
 import * as Phaser from 'phaser';
-import { ENEMY_ATTACK_RANGE, ENEMY_DETECTION_RANGE, BOSS_SCALE_MULTIPLIER, ENEMY_HP_GROWTH_PER_FLOOR } from '../config/gameConstants';
+import { ENEMY_ATTACK_RANGE, ENEMY_DETECTION_RANGE, BOSS_SCALE_MULTIPLIER, ENEMY_HP_GROWTH_PER_FLOOR, ENEMY_ATTACK_HIT_RATIO, ENEMY_ATTACK_HIT_PADDING } from '../config/gameConstants';
 import { ENEMY_STATS } from '../config/characterStats';
+import { CUSTOM_ENEMY_DEFINITIONS } from '../config/contentDefinitions';
 
 export class Enemy extends Phaser.Physics.Arcade.Sprite
 {
     constructor (scene, x, y, floor, variant = 'skeleton1', isBoss = false)
     {
-        const base = ENEMY_STATS[variant] || ENEMY_STATS.skeleton1;
+        const base = { ...ENEMY_STATS.skeleton1, ...(ENEMY_STATS[variant] || {}), ...(CUSTOM_ENEMY_DEFINITIONS[variant] || {}) };
         super(scene, x, y, `${variant}_idle`);
         scene.add.existing(this); scene.physics.add.existing(this);
         const growth = Math.pow(ENEMY_HP_GROWTH_PER_FLOOR, Math.max(0, floor - 1));
@@ -24,15 +25,52 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite
         if (!this.active || this.state === 'death' || this.state === 'take_damage' || this.state === 'attack') return;
         const distance = Phaser.Math.Distance.Between(this.x, this.y, player.x, player.y);
         if (distance > ENEMY_DETECTION_RANGE) { this.setVelocity(0, 0); this.changeState(scene, 'idle'); this.updateHealthBar(); return; }
-        if (distance < ENEMY_ATTACK_RANGE * (this.isBoss ? 1.35 : 1)) { this.setVelocity(0, 0); if (time > this.attackCooldown) { this.attackCooldown = time + this.stats.attackSpeed; this.changeState(scene, 'attack'); scene.time.delayedCall(300, () => { if (this.active && Phaser.Math.Distance.Between(this.x, this.y, player.x, player.y) < ENEMY_ATTACK_RANGE + 8) onDamage(this.stats.attackPower); }); } }
+        if (distance < ENEMY_ATTACK_RANGE * (this.isBoss ? 1.35 : 1)) { this.setVelocity(0, 0); if (time > this.attackCooldown) { this.attackCooldown = time + this.stats.attackSpeed; this.changeState(scene, 'attack'); this.scheduleAttackHit(scene, player, onDamage); } }
         else { this.changeState(scene, 'movement'); scene.physics.moveToObject(this, player, this.stats.moveSpeed); }
         this.updateHealthBar();
     }
 
-    receiveAttack (scene, damage = 1) { this.hp -= damage; this.updateHealthBar(); if (this.hp <= 0) { this.body.enable = false; this.changeState(scene, 'death'); } else this.changeState(scene, 'take_damage'); }
+    // 依目前攻擊動畫的實際長度，在動畫中點只判定一次玩家是否仍在命中範圍。
+    scheduleAttackHit (scene, player, onDamage)
+    {
+        const animation = this.anims.currentAnim;
+        const frameRate = animation?.frameRate || 7;
+        const frameCount = animation?.frames?.length || 1;
+        const attackDuration = frameCount / frameRate * 1000;
+        const hitDelay = attackDuration * ENEMY_ATTACK_HIT_RATIO;
+        scene.time.delayedCall(hitDelay, () =>
+        {
+            if (!this.active || this.state !== 'attack' || !player.active) return;
+            const hitRange = ENEMY_ATTACK_RANGE * (this.isBoss ? 1.35 : 1) + ENEMY_ATTACK_HIT_PADDING;
+            if (Phaser.Math.Distance.Between(this.x, this.y, player.x, player.y) <= hitRange) onDamage(this.stats.attackPower);
+        });
+    }
+
+    receiveAttack (scene, damage = 1)
+    {
+        if (!this.active || this.hp <= 0) return;
+        this.hp -= damage; this.updateHealthBar();
+        if (this.hp <= 0)
+        {
+            this.body.enable = false;
+            this.setActive(false);
+            this.state = 'death';
+            this.play(`${this.variant}-death`, true);
+            scene.time.delayedCall(180, () => this.destroy());
+        }
+        else this.changeState(scene, 'take_damage');
+    }
+    // 套用多人權威端傳來的動畫狀態，不重新計算傷害。
+    applyNetworkState (scene, nextState)
+    {
+        if (!this.active || this.state === nextState) return;
+        this.changeState(scene, nextState);
+    }
     changeState (scene, nextState)
     {
         if (!this.active || this.state === nextState) return;
+        // 網路狀態可能在上一個動畫完成前抵達，先移除舊 listener，避免舊動畫把新狀態覆蓋。
+        this.off(Phaser.Animations.Events.ANIMATION_COMPLETE);
         this.state = nextState; this.play(`${this.variant}-${nextState}`, true);
         if (nextState === 'attack' || nextState === 'take_damage') this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.changeState(scene, 'idle'));
         if (nextState === 'death') this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.destroy());

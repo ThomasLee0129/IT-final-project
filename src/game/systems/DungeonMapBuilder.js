@@ -6,6 +6,7 @@ import { createSeededRandom } from './SeededRandom';
 export function buildDungeon (scene, options = {})
 {
     const floor = Math.max(1, options.floor ?? 1);
+    const biome = options.biome;
     const seed = Number(options.seed ?? 0) >>> 0;
     const random = createSeededRandom(seed);
     const dimensions = getDungeonDimensions(floor);
@@ -13,7 +14,7 @@ export function buildDungeon (scene, options = {})
     const tiles = metadata?.tiles || [];
     const labelOf = (tile) => tile.class || tile.type || '';
     const byLabel = (label) => tiles.filter((tile) => labelOf(tile) === label).map((tile) => tile.id);
-    const centerFloorIds = byLabel('floor');
+    const centerFloorIds = byLabel(biome?.floorTileClass || 'floor');
     const edgeFloorIds = getEdgeFloorIds(byLabel);
     const floorIds = new Set([...centerFloorIds, ...Object.values(edgeFloorIds).flat()]);
     const outsideId = tiles.find((tile) => labelOf(tile) === 'Outside_the_Dungeon')?.id ?? 78;
@@ -120,6 +121,7 @@ export function buildDungeon (scene, options = {})
         mapHeight: dimensions.height,
         seed,
         walkable
+        , biome
     };
 }
 

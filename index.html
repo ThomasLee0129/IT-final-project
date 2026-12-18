@@ -4,10 +4,70 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Crypt of the Lost</title>
+    <!-- 避免瀏覽器自動請求不存在的 favicon.ico。 -->
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-    <div id="app"><div id="game-container"></div></div>
-    <script type="module" src="/src/main.js"></script>
+    <div id="orientation-warning" role="status">請將手機旋轉為橫向後繼續遊戲</div>
+    <main id="app">
+        <section id="home-screen" class="home-screen" aria-label="遊戲首頁">
+            <div class="home-card">
+                <p class="eyebrow">R O G U E L I K E   D U N G E O N</p>
+                <h1>CRYPT OF THE LOST</h1>
+                <p class="subtitle">探索隨機地城・擊敗怪物・升級・找到出口</p>
+                <div class="home-controls">
+                    <label for="class-select">選擇職業</label>
+                    <select id="class-select">
+                        <option value="priest1">法師｜魔法球</option>
+                        <option value="priest2">弓箭手｜蓄力箭</option>
+                        <option value="priest3">劍士｜近戰斬擊</option>
+                    </select>
+                    <label for="room-code">房號（多人預留）</label>
+                    <input id="room-code" maxlength="4" value="4721" inputmode="numeric" />
+                </div>
+                <div class="home-actions">
+                    <button type="button" id="solo-button" class="primary-button" onclick="window.cryptHomeAction('solo')">單人探險 / SOLO RUN</button>
+                    <button type="button" id="create-room-button" class="secondary-button" onclick="window.cryptHomeAction('create')">建立多人房間</button>
+                    <button type="button" id="join-room-button" class="secondary-button" onclick="window.cryptHomeAction('join')">加入多人房間</button>
+                </div>
+                <p id="home-hint" class="hint">WASD / 方向鍵：移動　 SPACE：攻擊　 SHIFT：瞬移</p>
+            </div>
+        </section>
+        <section id="lobby-screen" class="lobby-screen" hidden aria-label="多人等待房間">
+            <div class="lobby-card">
+                <div class="lobby-header"><div><p class="eyebrow">MULTIPLAYER LOBBY</p><h2>等待房間</h2></div><strong data-lobby-room>房號：----</strong></div>
+                <p data-lobby-status class="lobby-status">正在連線到多人伺服器…</p>
+                <div class="lobby-players">
+                    <button type="button" id="lobby-class-left" class="class-arrow" aria-label="上一個職業">◀</button>
+                    <div class="player-slots">
+                        <article class="player-slot is-empty" data-player-slot><span data-slot-empty>等待玩家加入</span><div data-slot-content hidden><img data-slot-image alt="玩家角色"><strong data-slot-name></strong><small data-slot-class></small><em data-slot-ready></em></div></article>
+                        <article class="player-slot is-empty" data-player-slot><span data-slot-empty>等待玩家加入</span><div data-slot-content hidden><img data-slot-image alt="玩家角色"><strong data-slot-name></strong><small data-slot-class></small><em data-slot-ready></em></div></article>
+                        <article class="player-slot is-empty" data-player-slot><span data-slot-empty>等待玩家加入</span><div data-slot-content hidden><img data-slot-image alt="玩家角色"><strong data-slot-name></strong><small data-slot-class></small><em data-slot-ready></em></div></article>
+                        <article class="player-slot is-empty" data-player-slot><span data-slot-empty>等待玩家加入</span><div data-slot-content hidden><img data-slot-image alt="玩家角色"><strong data-slot-name></strong><small data-slot-class></small><em data-slot-ready></em></div></article>
+                    </div>
+                    <button type="button" id="lobby-class-right" class="class-arrow" aria-label="下一個職業">▶</button>
+                </div>
+                <div class="lobby-selection"><span>我的職業：<b data-selected-class>法師</b></span><label for="lobby-name">暱稱</label><input id="lobby-name" maxlength="12" placeholder="輸入自己的暱稱"><button type="button" id="lobby-ready" class="primary-button">完成準備</button></div>
+                <button type="button" id="lobby-start" class="host-start-button" hidden disabled>開始遊戲</button>
+                <button type="button" id="lobby-leave" class="text-button">離開房間</button>
+            </div>
+        </section>
+        <div id="game-container" class="game-container" hidden></div>
+    </main>
+    <script>
+        // 先提供不依賴 ES Module 載入順序的入口，避免首頁按鈕完全沒有回應。
+        window.cryptHomeAction = (action) => {
+            if (window.CryptOfTheLost?.[action]) {
+                window.CryptOfTheLost[action]();
+                return;
+            }
+            const hint = document.querySelector('#home-hint');
+            if (hint) hint.textContent = '首頁程式尚未載入，請確認使用 npm run dev-nolog 開啟。';
+            console.error('首頁程式尚未載入，無法執行操作：', action);
+        };
+    </script>
+    <!-- 版本參數用來避免瀏覽器繼續使用舊版首頁程式。 -->
+    <script type="module" src="/src/main.js?v=20261218-3"></script>
 </body>
 </html>

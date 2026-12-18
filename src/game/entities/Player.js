@@ -4,7 +4,7 @@ import { CLASS_STATS } from '../config/characterStats';
 
 export class Player extends Phaser.Physics.Arcade.Sprite
 {
-    constructor (scene, x, y, classId = 'priest1')
+    constructor (scene, x, y, classId = 'priest1', persistentState = null)
     {
         const classStats = CLASS_STATS[classId] || CLASS_STATS.priest1;
         super(scene, x, y, `${classId}_idle_1`);
@@ -12,7 +12,20 @@ export class Player extends Phaser.Physics.Arcade.Sprite
         this.setScale(WORLD_SCALE).setDepth(5).setCollideWorldBounds(true);
         this.body.setSize(10, 12).setOffset(3, 2);
         this.classId = classId; this.classStats = classStats;
-        this.state = { hp: classStats.maxHp, maxHp: classStats.maxHp, xp: 0, level: 1, speed: 150, attackPower: classStats.attackPower, attackCooldown: 0, charging: false };
+        this.state = {
+            hp: classStats.maxHp,
+            maxHp: classStats.maxHp,
+            xp: 0,
+            level: 1,
+            speed: 150,
+            attackPower: classStats.attackPower,
+            attackCooldown: 0,
+            charging: false,
+            ...(persistentState || {})
+        };
+        this.state.hp = Phaser.Math.Clamp(this.state.hp, 0, this.state.maxHp);
+        this.state.attackCooldown = 0;
+        this.state.charging = false;
         this.aim = new Phaser.Math.Vector2(1, 0);
         this.attackBox = scene.add.rectangle(x, y, 56, 28, 0xffffff).setVisible(false).setDepth(6);
         this.meter = scene.add.graphics().setDepth(7);
@@ -23,6 +36,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite
         const vector = new Phaser.Math.Vector2(command.x, command.y); if (vector.lengthSq() > 0) vector.normalize();
         this.setVelocity(vector.x * this.state.speed, vector.y * this.state.speed);
         if (command.aim?.lengthSq() > 0) this.aim.copy(command.aim).normalize();
+        // 素材以面向右方為基準，向左瞄準時只翻轉視覺，不改變物理座標。
+        if (Math.abs(this.aim.x) > 0.01) this.setFlipX(this.aim.x < 0);
         this.play(`${this.classId}-idle`, true);
     }
 
@@ -75,6 +90,20 @@ export class Player extends Phaser.Physics.Arcade.Sprite
         this.state.xp++;
         if (this.state.xp >= 3 + this.state.level) { this.state.level++; this.state.xp = 0; this.state.maxHp += 15; this.state.hp = this.state.maxHp; this.state.speed += 12; this.state.attackPower += 1; return true; }
         return false;
+    }
+
+    // 只保存可跨樓層的成長資料，避免把 Phaser 物件或計時器帶進下一個 Scene。
+    getPersistentState (revive = false)
+    {
+        return {
+            hp: revive ? this.state.maxHp : this.state.hp,
+            maxHp: this.state.maxHp,
+            xp: this.state.xp,
+            level: this.state.level,
+            speed: this.state.speed,
+            attackPower: this.state.attackPower,
+            dead: revive ? false : Boolean(this.state.dead)
+        };
     }
 
     destroy (fromScene) { this.meter?.destroy(); this.attackBox?.destroy(); super.destroy(fromScene); }

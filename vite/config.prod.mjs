@@ -39,7 +39,9 @@ export default defineConfig({
         }
     },
     server: {
-        port: 8080
+        port: 8080,
+        // 預覽埠號被占用時直接提示，避免誤連到舊的遊戲頁面。
+        strictPort: true
     },
     plugins: [
         phasermsg()

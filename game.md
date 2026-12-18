@@ -1,4 +1,3 @@
-以下整理可直接用於遊戲介紹、期末報告或簡報。
 一、遊戲整體架構
 本專案使用 Phaser 4、JavaScript 與 Vite 開發，採用「場景 Scene＋系統 Systems＋角色 Entities＋設定 Config」的模組化架構。
 src/

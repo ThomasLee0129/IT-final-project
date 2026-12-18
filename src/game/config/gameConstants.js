@@ -19,6 +19,10 @@ export const PLAYER_ATTACK_RANGE = 92;
 export const ENEMY_SPEED = 42;
 export const ENEMY_ATTACK_RANGE = 62;
 export const ENEMY_ATTACK_COOLDOWN = 900;
+// 怪物攻擊動畫播放到這個比例時才進行一次命中判定。
+export const ENEMY_ATTACK_HIT_RATIO = 0.5;
+// 怪物攻擊命中判定的額外距離，方便依美術碰撞框微調。
+export const ENEMY_ATTACK_HIT_PADDING = 8;
 // 攝影機與怪物感知數值集中管理，方便日後依裝置與多人模式調整。{ zoom: 1.35, followLerpX: 0.12, followLerpY: 0.12 }
 export const CAMERA_CONFIG = { zoom: 4.00, followLerpX: 0.12, followLerpY: 0.12 };
 export const ENEMY_DETECTION_RANGE = 360;
@@ -28,6 +32,30 @@ export const ENEMY_COUNT_START = 15;
 export const ENEMY_COUNT_PER_FLOOR = 5;
 export const ENEMY_HP_GROWTH_PER_FLOOR = 1.1;
 export const BOSS_SCALE_MULTIPLIER = 2;
+
+// 遊戲基準畫布固定為 16:9；Scale.FIT 只會等比例縮放，不會拉伸內容。
+export const DISPLAY_CONFIG = { width: 1920, height: 1080, aspectRatio: 16 / 9 };
+
+// 多人房間規則集中管理，伺服器與前端顯示可依需求同步調整。
+export const MULTIPLAYER_CONFIG = {
+    maxPlayers: 4,
+    minimumPlayersToStart: 2,
+    websocketUrl: 'ws://127.0.0.1:8081'
+};
+
+// 開發者可在這裡調整 HUD、隊友標記與多人同步頻率。
+export const UI_CONFIG = {
+    hudFontSize: 35,
+    hudSmallFontSize: 25,
+    uiFontFamily: 'Arial, Microsoft JhengHei, sans-serif',
+    textResolution: 2,
+    teammateArrowMargin: 28,
+    worldSyncInterval: 50,
+    worldInterpolation: 0.28
+};
+
+// 預設隊友顏色；房間內玩家依序取用，顏色會同時套用於暱稱與畫面邊緣箭頭。
+export const PLAYER_COLORS = [0x70b7ff, 0xff8bbd, 0x7ff0a8, 0xffc857];
 
 export const ENEMY_STATES = ['idle', 'movement', 'attack', 'take_damage', 'death'];
 

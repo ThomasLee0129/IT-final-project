@@ -18,6 +18,7 @@
     "dev": "node log.js dev & vite --config vite/config.dev.mjs",
     "build": "node log.js build & vite build --config vite/config.prod.mjs",
     "dev-nolog": "vite --config vite/config.dev.mjs",
+    "server": "node server/roomServer.js",
     "build-nolog": "vite build --config vite/config.prod.mjs"
   },
   "devDependencies": {
@@ -25,6 +26,7 @@
     "vite": "^6.3.1"
   },
   "dependencies": {
-    "phaser": "^4.0.0"
+    "phaser": "^4.0.0",
+    "ws": "^8.18.0"
   }
 }
