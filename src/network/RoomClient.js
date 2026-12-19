@@ -25,7 +25,7 @@ export class RoomClient
                 this.socket.addEventListener('message', (event) => this.handleMessage(event.data));
                 this.socket.addEventListener('error', () =>
                 {
-                    const error = new Error('無法連線到多人伺服器，請先執行 npm run server。');
+                    const error = new Error(`無法連線到多人伺服器（${MULTIPLAYER_CONFIG.websocketUrl}），請確認伺服器已啟動或反向代理有轉發 /ws。`);
                     this.onError?.(error);
                     reject(error);
                 }, { once: true });

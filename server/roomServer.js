@@ -1,11 +1,46 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
+
+const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT || 8081);
+const WS_PATH = process.env.WS_PATH || '/ws';
+const SERVE_STATIC = process.env.SERVE_STATIC !== 'false';
+const HEARTBEAT_INTERVAL_MS = 30000;
 const MAX_PLAYERS = 4;
 const MINIMUM_PLAYERS_TO_START = 2;
 const rooms = new Map();
 const clients = new Map();
+
+const MIME_TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.gif': 'image/gif',
+    '.svg': 'image/svg+xml',
+    '.ico': 'image/x-icon',
+    '.webp': 'image/webp',
+    '.mp3': 'audio/mpeg',
+    '.wav': 'audio/wav',
+    '.ogg': 'audio/ogg',
+    '.woff': 'font/woff',
+    '.woff2': 'font/woff2',
+    '.ttf': 'font/ttf',
+    '.wasm': 'application/wasm'
+};
 
 function createRoomCode ()
 {
@@ -35,6 +70,7 @@ function handleMessage (socket, rawMessage)
 
     if (message.type === 'create-room')
     {
+        if (client) removeClient(socket);
         const id = randomUUID();
         const room = { code: createRoomCode(), hostId: id, players: new Map(), started: false, enemyState: [], attackEvents: [], damageEvents: [] };
         const player = { id, socket, name: String(message.name || '房主').slice(0, 12), classId: message.classId || 'priest1', ready: true, colorIndex: 0, world: null, isDead: false };
@@ -45,6 +81,7 @@ function handleMessage (socket, rawMessage)
 
     if (message.type === 'join-room')
     {
+        if (client) removeClient(socket);
         const room = rooms.get(String(message.roomCode || ''));
         if (!room || room.started) { send(socket, { type: 'error', message: '找不到可加入的房間。' }); return; }
         if (room.players.size >= MAX_PLAYERS) { send(socket, { type: 'error', message: '房間已滿，最多四位玩家。' }); return; }
@@ -87,11 +124,148 @@ function removeClient (socket)
     else { if (room.hostId === player.id) room.hostId = room.players.keys().next().value; broadcastRoom(room); }
 }
 
-const server = new WebSocketServer({ port: PORT });
-server.on('connection', (socket) =>
+function serveStaticFile (req, res, pathname)
 {
+    if (!fs.existsSync(DIST_DIR))
+    {
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('WebSocket 伺服器運作中。若要由本伺服器提供遊戲網頁，請先執行 npm run build-nolog。');
+        return;
+    }
+
+    let safePath;
+    try
+    {
+        safePath = decodeURIComponent(pathname);
+    }
+    catch
+    {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Bad Request');
+        return;
+    }
+
+    const relativePath = safePath === '/' ? 'index.html' : safePath.replace(/^\/+/, '');
+    const targetPath = path.resolve(DIST_DIR, relativePath);
+
+    if (targetPath !== DIST_DIR && !targetPath.startsWith(DIST_DIR + path.sep))
+    {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Forbidden');
+        return;
+    }
+
+    const fallbackToIndex = !path.extname(relativePath);
+    const filePath = fs.existsSync(targetPath) && fs.statSync(targetPath).isFile()
+        ? targetPath
+        : (fallbackToIndex ? path.join(DIST_DIR, 'index.html') : null);
+
+    if (!filePath || !fs.existsSync(filePath))
+    {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+        return;
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const isHtml = ext === '.html';
+    res.writeHead(200, {
+        'Content-Type': contentType,
+        'Cache-Control': isHtml ? 'no-cache' : 'public, max-age=3600'
+    });
+    fs.createReadStream(filePath).pipe(res);
+}
+
+const httpServer = http.createServer((req, res) =>
+{
+    const requestUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+
+    if (requestUrl.pathname === '/health')
+    {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({
+            status: 'ok',
+            rooms: rooms.size,
+            clients: clients.size,
+            uptime: Math.round(process.uptime())
+        }));
+        return;
+    }
+
+    if (!SERVE_STATIC && requestUrl.pathname === '/')
+    {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({
+            status: 'ok',
+            service: 'crypt-of-the-lost-ws',
+            wsPath: WS_PATH
+        }));
+        return;
+    }
+
+    if (SERVE_STATIC && (req.method === 'GET' || req.method === 'HEAD'))
+    {
+        serveStaticFile(req, res, requestUrl.pathname);
+        return;
+    }
+
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
+});
+
+const wss = new WebSocketServer({ server: httpServer, path: WS_PATH });
+
+wss.on('connection', (socket) =>
+{
+    socket.isAlive = true;
+    socket.on('pong', () => { socket.isAlive = true; });
     socket.on('message', (message) => handleMessage(socket, message.toString()));
     socket.on('error', () => removeClient(socket));
     socket.on('close', () => removeClient(socket));
 });
-console.log(`多人房間 WebSocket 伺服器已啟動：ws://localhost:${PORT}`);
+
+const heartbeatTimer = setInterval(() =>
+{
+    wss.clients.forEach((socket) =>
+    {
+        if (!socket.isAlive)
+        {
+            removeClient(socket);
+            socket.terminate();
+            return;
+        }
+        socket.isAlive = false;
+        socket.ping();
+    });
+}, HEARTBEAT_INTERVAL_MS);
+
+function shutdown (signal)
+{
+    console.log(`收到 ${signal}，正在關閉伺服器...`);
+    clearInterval(heartbeatTimer);
+    wss.clients.forEach((socket) => socket.terminate());
+    wss.close(() =>
+    {
+        httpServer.close(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(0), 5000).unref();
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+httpServer.listen(PORT, HOST, () =>
+{
+    console.log(`Crypt of the Lost 伺服器已啟動：http://${HOST}:${PORT}`);
+    console.log(`多人房間 WebSocket 路徑：ws://${HOST}:${PORT}${WS_PATH}`);
+    console.log(`健康檢查端點：http://${HOST}:${PORT}/health`);
+    if (SERVE_STATIC && fs.existsSync(DIST_DIR))
+    {
+        console.log(`靜態網頁目錄：${DIST_DIR}`);
+    }
+    else if (SERVE_STATIC)
+    {
+        console.log('提示：尚未找到 dist/，開發模式下請同時執行 npm run dev-nolog（Vite 會代理 /ws）。');
+    }
+});
