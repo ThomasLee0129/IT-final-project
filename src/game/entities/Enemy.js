@@ -56,6 +56,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite
             this.setActive(false);
             this.state = 'death';
             this.play(`${this.variant}-death`, true);
+            scene.soundSystem?.playEnemyEvent('death', this.variant, this.isBoss);
             scene.time.delayedCall(180, () => this.destroy());
         }
         else this.changeState(scene, 'take_damage');
@@ -72,6 +73,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite
         // 網路狀態可能在上一個動畫完成前抵達，先移除舊 listener，避免舊動畫把新狀態覆蓋。
         this.off(Phaser.Animations.Events.ANIMATION_COMPLETE);
         this.state = nextState; this.play(`${this.variant}-${nextState}`, true);
+        if (nextState === 'attack') scene.soundSystem?.playEnemyEvent('attack', this.variant, this.isBoss);
+        if (nextState === 'take_damage') scene.soundSystem?.playEnemyEvent('hurt', this.variant, this.isBoss);
+        if (nextState === 'death') scene.soundSystem?.playEnemyEvent('death', this.variant, this.isBoss);
         if (nextState === 'attack' || nextState === 'take_damage') this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.changeState(scene, 'idle'));
         if (nextState === 'death') this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.destroy());
     }

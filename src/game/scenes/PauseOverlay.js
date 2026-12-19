@@ -27,7 +27,31 @@ export class PauseOverlay extends Scene
         }).setOrigin(0.5);
 
         const resume = this.createButton(width / 2, height / 2 + 18, '繼續遊戲', () => this.resumeGame());
-        const home = this.createButton(width / 2, height / 2 + 92, '返回首頁', () => window.dispatchEvent(new CustomEvent('crypt:return-home')));
+        const soundSystem = this.scene.get('Game')?.soundSystem;
+        if (soundSystem)
+        {
+            const volumeSteps = [1, 0.7, 0.4, 0.15];
+            const formatMute = () => `音效：${soundSystem.getSettings().enabled ? '開' : '關'}`;
+            const formatVolume = () => `音量：${Math.round(soundSystem.getSettings().masterVolume * 100)}%`;
+
+            const muteButton = this.createButton(width / 2 - 92, height / 2 + 92, formatMute(), () => {
+                soundSystem.toggleEnabled();
+                muteButton.setText(formatMute());
+            });
+            const volumeButton = this.createButton(width / 2 + 92, height / 2 + 92, formatVolume(), () => {
+                const current = soundSystem.getSettings().masterVolume;
+                const currentIndex = volumeSteps.findIndex((step) => Math.abs(step - current) < 0.05);
+                const nextVolume = volumeSteps[(currentIndex + 1) % volumeSteps.length];
+                soundSystem.setMasterVolume(nextVolume);
+                volumeButton.setText(formatVolume());
+                soundSystem.play('pickupGem');
+            });
+            this.createButton(width / 2, height / 2 + 166, '返回首頁', () => window.dispatchEvent(new CustomEvent('crypt:return-home')));
+        }
+        else
+        {
+            this.createButton(width / 2, height / 2 + 92, '返回首頁', () => window.dispatchEvent(new CustomEvent('crypt:return-home')));
+        }
         this.input.keyboard.on(Phaser.Input.Keyboard.Events.KEY_DOWN + 'ESC', (event) => { if (!event.repeat) this.resumeGame(); });
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard.removeAllListeners());
     }

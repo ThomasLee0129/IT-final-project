@@ -87,11 +87,11 @@ export class LobbyView
             const classId = player.classId || 'priest1';
             const image = slot.querySelector('[data-slot-image]');
             let frame = 1;
-            image.src = `/${ASSETS.priest.frame(classId, frame)}`;
+            image.src = `./${ASSETS.priest.frame(classId, frame)}`;
             this.animationTimers.push(setInterval(() =>
             {
                 frame = frame % 4 + 1;
-                image.src = `/${ASSETS.priest.frame(classId, frame)}`;
+                image.src = `./${ASSETS.priest.frame(classId, frame)}`;
             }, 160));
             slot.querySelector('[data-slot-name]').textContent = player.name;
             slot.querySelector('[data-slot-class]').textContent = CLASS_STATS[classId]?.name || classId;
