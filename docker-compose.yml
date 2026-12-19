@@ -1,0 +1,17 @@
+services:
+  crypt-of-the-lost:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crypt-of-the-lost
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      WS_PATH: "/ws"
+      SERVE_STATIC: "true"
+    ports:
+      # QNAP QTS 系統預設會占用 8080，因此對外預設對應 8888 -> 容器內 8080
+      # 如需其他埠號，只要修改左邊的數字即可（例如 "3000:8080"）
+      - "8888:8080"

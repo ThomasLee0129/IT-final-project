@@ -36,11 +36,28 @@ export const BOSS_SCALE_MULTIPLIER = 2;
 // 遊戲基準畫布固定為 16:9；Scale.FIT 只會等比例縮放，不會拉伸內容。
 export const DISPLAY_CONFIG = { width: 1920, height: 1080, aspectRatio: 16 / 9 };
 
+// 依目前瀏覽器網址自動決定 WebSocket 端點：
+// - 優先使用環境變數 VITE_WS_URL（若有自訂獨立 WebSocket 網域/埠）
+// - 否則自動使用與網頁相同的 host 與通訊協定（http -> ws、https -> wss）加上 /ws
+function resolveWebSocketUrl ()
+{
+    const configuredUrl = import.meta.env.VITE_WS_URL;
+    if (configuredUrl) return configuredUrl;
+
+    if (typeof window !== 'undefined' && window.location)
+    {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        return `${protocol}//${window.location.host}/ws`;
+    }
+
+    return 'ws://127.0.0.1:8081/ws';
+}
+
 // 多人房間規則集中管理，伺服器與前端顯示可依需求同步調整。
 export const MULTIPLAYER_CONFIG = {
     maxPlayers: 4,
     minimumPlayersToStart: 2,
-    websocketUrl: 'ws://127.0.0.1:8081'
+    websocketUrl: resolveWebSocketUrl()
 };
 
 // 開發者可在這裡調整 HUD、隊友標記與多人同步頻率。
