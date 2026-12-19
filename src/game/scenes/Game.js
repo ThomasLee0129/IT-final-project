@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { Scene } from 'phaser';
 import { createGameAnimations } from '../systems/AnimationFactory';
 import { buildDungeon } from '../systems/DungeonMapBuilder';
+import { SoundSystem } from '../systems/SoundSystem';
 import { loadGameAssets } from '../config/assetPaths';
 import { PlayerInput } from '../input/PlayerInput';
 import { Player } from '../entities/Player';
@@ -39,6 +40,8 @@ export class Game extends Scene
     {
         this.cameras.main.setBackgroundColor('#0d0911');
         this.cameras.main.setZoom(CAMERA_CONFIG.zoom);
+        this.soundSystem = new SoundSystem(this);
+        this.floorClearTriggered = false;
         createGameAnimations(this);
         this.biome = getBiomeForFloor(this.floor);
         this.mapData = buildDungeon(this, { floor: this.floor, seed: this.mapSeed, biome: this.biome });
@@ -116,13 +119,14 @@ export class Game extends Scene
         // 這是修正敵人穿牆的關鍵：所有敵人身體都要和
         // Dungeon_Tileset.json class/type 對應出的牆壁圖塊產生碰撞。
         this.physics.add.collider(this.enemies, this.mapData.layer);
-        this.physics.add.overlap(this.player, this.gems, (player, gem) => { gem.destroy(); if (this.player.addExperience()) this.hud?.showMessage(this, `LEVEL UP! Lv.${this.player.state.level}`); });
+        this.physics.add.overlap(this.player, this.gems, (player, gem) => { gem.destroy(); this.soundSystem?.play('pickupGem'); if (this.player.addExperience()) { this.soundSystem?.play('levelUp'); this.hud?.showMessage(this, `LEVEL UP! Lv.${this.player.state.level}`); } });
     }
 
     damagePlayer (amount)
     {
         if (this.time.now <= (this.hitLock || 0)) return;
         this.player.state.hp -= amount; this.hitLock = this.time.now + 700; this.player.setTint(0xff6b79); this.time.delayedCall(140, () => this.player.clearTint());
+        this.soundSystem?.play('playerHurt');
     }
 
     damageTarget (target, amount)
@@ -146,9 +150,10 @@ export class Game extends Scene
 
     fireAttack (type, x, y, direction, power, shouldBroadcast = true)
     {
-        // 非權威端只播放攻擊效果，傷害由房主計算，避免兩端各自扣血造成死亡不同步。
-        const applyDamage = !this.multiplayer || this.enemyAuthority || !shouldBroadcast;
+        // 非權威端只播放攻擊效果，傷害由房主統一計算，避免兩端各自扣血造成不同步。
+        const applyDamage = !this.multiplayer || this.enemyAuthority;
         if (shouldBroadcast && this.multiplayer) this.pendingAttackEvents.push({ id: `${this.localPlayerId}-${++this.attackSequence}`, type, x, y, direction: { x: direction.x, y: direction.y }, power });
+        this.soundSystem?.playPlayerAttack(type, { volumeScale: shouldBroadcast ? 1 : 0.55 });
         if (type === 'sword')
         {
             const slash = this.add.rectangle(x + direction.x * 38, y + direction.y * 38, 64, 22, 0xf3c872, 0.45).setRotation(direction.angle()).setDepth(8);
@@ -208,7 +213,20 @@ export class Game extends Scene
         if (!enemy) return;
         if (!snapshot.alive)
         {
-            if (enemy.active) { enemy.hp = 0; enemy.dropped = true; enemy.body.enable = false; enemy.destroy(); }
+            if (enemy.active)
+            {
+                const dropX = Number.isFinite(snapshot.x) ? snapshot.x : enemy.x;
+                const dropY = Number.isFinite(snapshot.y) ? snapshot.y : enemy.y;
+                this.soundSystem?.playEnemyEvent('death', enemy.variant, enemy.isBoss);
+                enemy.hp = 0;
+                if (!enemy.dropped)
+                {
+                    enemy.dropped = true;
+                    this.dropExperience(dropX, dropY);
+                }
+                enemy.body.enable = false;
+                enemy.destroy();
+            }
             return;
         }
         if (!enemy.active) return;
@@ -239,7 +257,7 @@ export class Game extends Scene
         if (this.paused) return;
         const command = this.inputController.getCommand();
         if (!this.player.state.dead) this.player.updateMovement(command);
-        if (command.teleportPressed) this.player.tryTeleport(this, time, command.aim);
+        if (command.teleportPressed && this.player.tryTeleport(this, time, command.aim)) this.soundSystem?.play('playerTeleport');
         if (!this.player.state.dead && (command.attack || command.attackReleased)) this.player.tryAttack(this, time, command, (type, x, y, direction, power) => this.fireAttack(type, x, y, direction, power));
         this.player.updateMeter(time);
         if (this.enemyAuthority)
@@ -255,10 +273,12 @@ export class Game extends Scene
         for (const remote of this.remotePlayers.values()) { remote.sprite.x = Phaser.Math.Linear(remote.sprite.x, remote.target.x, UI_CONFIG.worldInterpolation); remote.sprite.y = Phaser.Math.Linear(remote.sprite.y, remote.target.y, UI_CONFIG.worldInterpolation); remote.label.setPosition(remote.sprite.x, remote.sprite.y - 30); }
         this.syncWorld(command);
         this.hud?.updateStatus(this.player, this.enemies, this.floor, [...this.remotePlayers.values()]);
-        if (this.player.state.hp <= 0 && !this.player.state.dead) { this.player.state.dead = true; this.player.setAlpha(0.35); if (!this.multiplayer) { this.scene.start('GameOver', { multiplayer: false }); return; } this.hud?.showMessage(this, '你已倒下，等待隊友進入下一層復活'); }
+        if (this.player.state.hp <= 0 && !this.player.state.dead) { this.player.state.dead = true; this.player.setAlpha(0.35); this.soundSystem?.play('playerDeath'); if (!this.multiplayer) { this.scene.start('GameOver', { multiplayer: false }); return; } this.hud?.showMessage(this, '你已倒下，等待隊友進入下一層復活'); }
 
-        if (!this.player.state.dead && Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exit.x, this.exit.y) < 30 && this.enemies.countActive(true) === 0)
+        if (!this.floorClearTriggered && !this.player.state.dead && Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exit.x, this.exit.y) < 30 && this.enemies.countActive(true) === 0)
         {
+            this.floorClearTriggered = true;
+            this.soundSystem?.play('floorClear');
             this.hud.showMessage(this, '出口開啟！前往下一層…');
             this.time.delayedCall(900, () => this.scene.restart({ multiplayer: this.multiplayer, roomCode: this.roomCode, classId: this.classId, floor: this.floor + 1, runSeed: this.runSeed, runState: this.player.getPersistentState(true), roomClient: this.roomClient, playerId: this.localPlayerId, players: this.players }));
         }

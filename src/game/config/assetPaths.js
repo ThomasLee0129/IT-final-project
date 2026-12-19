@@ -1,3 +1,5 @@
+import { loadCustomSounds } from '../systems/SoundSystem';
+
 export const ASSETS = {
     dungeon: {
         data: 'assets/character_and_tileset/Dungeon_Tileset.json',
@@ -36,4 +38,6 @@ export function loadGameAssets (scene)
             scene.load.spritesheet(`${variant}_${state}`, `${ASSETS.enemy.directory}${prefix}.png`, { frameWidth: 32, frameHeight: 32 });
         }
     }
+
+    loadCustomSounds(scene);
 }
