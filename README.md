@@ -46,8 +46,6 @@
 - **多人連線後端**：Node.js + `ws`（`^8.18.0`）
 - **部署支援**：
   - **Render（後端 WebSocket）+ GitHub Pages（前端靜態網站）**（含 `render.yaml` 與 GitHub Actions）
-  - **QNAP NAS / Docker**（單一埠整合模式，含 `Dockerfile` 與 `docker-compose.yml`）
-
 ---
 
 ## 環境需求與指令
@@ -176,7 +174,3 @@ IT_final_project/
 ## 使用遊戲素材
 
 1. [Dungeon Asset Pack（Pixel Poem）](https://pixel-poem.itch.io/dungeon-assetpuck)
-
-## License
-
-本專案以 [MIT License](LICENSE) 授權釋出。
